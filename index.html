@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program Opening</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1b1f2a;--dim:#6b7280;--line:#e3dfd6;--blue:#0038a8;--red:#ce1126;--yellow:#fcd116;--ok:#16794a;
+--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--serif:Georgia,'Times New Roman',serif}
+@media (prefers-color-scheme:dark){:root{--bg:#10131b;--card:#181c27;--text:#eef0f6;--dim:#9aa3b5;--line:#2a3042;--blue:#6e9bff;--ok:#5bd69a}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;padding:0 16px 40px}
+body::before{content:"";display:block;height:6px;margin:0 -16px 28px;background:linear-gradient(90deg,#0038a8 0 33.3%,#fcd116 33.3% 66.6%,#ce1126 66.6%)}
+main{max-width:760px;margin:0 auto}
+h1{font-family:var(--serif);font-size:clamp(24px,4vw,34px);font-weight:700;margin-bottom:4px}
+.sub{color:var(--dim);margin-bottom:22px}
+.now{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.step{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.now h2{font-family:var(--serif);font-size:clamp(28px,6vw,46px);margin:6px 0 4px;line-height:1.15}
+.cue{color:var(--blue);font-weight:600;min-height:1.4em}
+.text{white-space:pre-wrap;text-align:left;max-height:34vh;overflow:auto;margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--bg);font-size:clamp(17px,2.4vw,22px);line-height:1.6;font-family:var(--serif)}
+.text:empty{display:none}
+.seek{display:flex;align-items:center;gap:10px;margin:20px 0 14px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.seek input{flex:1;accent-color:var(--blue)}
+.ctl{display:flex;gap:12px;justify-content:center;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 16px}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.big{width:76px;height:76px;border-radius:50%;background:var(--blue);color:#fff;border:0;font-size:30px;display:flex;align-items:center;justify-content:center}
+.big:hover{filter:brightness(1.12)}
+.sm{width:52px;height:52px;border-radius:50%;padding:0;font-size:20px}
+.opt{margin-top:16px;font-size:14px;color:var(--dim);display:flex;gap:8px;justify-content:center;align-items:center}
+ol{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}
+li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+li.cur{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 25%,transparent)}
+li .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+li.cur .n{background:var(--blue);color:#fff}
+li .t{flex:1;min-width:0}
+li .t b{display:block}
+li .t small{color:var(--dim);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .t small.ok{color:var(--ok)}
+li .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+li .acts button{padding:6px 10px;font-size:13px}
+dialog{border:1px solid var(--line);border-radius:16px;padding:20px;width:min(560px,92vw);background:var(--card);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{width:100%;height:240px;margin:10px 0 14px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;resize:vertical}
+dialog .row{display:flex;gap:8px;justify-content:flex-end}
+.note{margin-top:22px;font-size:13px;color:var(--dim);line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+  <h1>Program Opening</h1>
+  <p class="sub">Prayer, anthems and hymns, played in order.</p>
+
+  <section class="now" aria-live="polite">
+    <div class="step" id="step"></div>
+    <h2 id="title"></h2>
+    <div class="cue" id="cue"></div>
+    <div class="text" id="text"></div>
+    <div class="seek"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><span id="dur">0:00</span></div>
+    <div class="ctl">
+      <button class="sm" id="prev" aria-label="Previous">&#9198;</button>
+      <button class="big" id="play" aria-label="Play">&#9654;</button>
+      <button class="sm" id="next" aria-label="Next">&#9197;</button>
+    </div>
+    <label class="opt"><input type="checkbox" id="auto" checked> Play the next item automatically</label>
+  </section>
+
+  <ol id="list"></ol>
+
+  <p class="note">Load an audio file for each item once. The files stay saved in this browser, so the program is ready next time. The prayer can stay live: add text to show on screen, then press next when it ends. Space plays or pauses, and the arrow keys skip.</p>
+</main>
+
+<dialog id="dlg">
+  <b id="dt"></b>
+  <textarea id="ta" placeholder="Paste the text to show on screen (optional)"></textarea>
+  <div class="row"><button id="dc">Cancel</button><button id="ds" style="background:var(--blue);color:#fff;border:0">Save</button></div>
+</dialog>
+<input type="file" id="file" accept="audio/*" hidden>
+
+<script>
+(function(){
+  var ITEMS=[
+    {id:'prayer',title:'Opening Prayer',cue:'Please bow your heads.',file:'song/Opening Prayer.mp3'},
+    {id:'lh',title:'Lupang Hinirang',cue:'Philippine National Anthem. Please stand.',file:'song/Lupang Hinirang.mp3'},
+    {id:'sugbo',title:'Sugbo Hymn',cue:'Please remain standing.',file:'song/Sugbo Hymn.mp3'},
+    {id:'asean',title:'ASEAN Hymn',cue:'The ASEAN Way. Please remain standing.',file:'song/ASEAN Hymn.mp3'},
+    {id:'bp',title:'Bagong Pilipinas Hymn',cue:'Please remain standing.',file:'song/Bagong Pilipinas Hymn.mp3'},
+    {id:'ctu',title:'CTU Hymn',cue:'Cebu Technological University. Please remain standing.',file:'song/CTU Hymn.mp3'}
+  ];
+  var $=function(i){return document.getElementById(i)};
+  var au=new Audio(),cur=0,urls={},names={},texts={},playing=false,pendingId=null,db=null;
+  ITEMS.forEach(function(it){urls[it.id]=it.file;names[it.id]=it.file.split('/').pop()});
+  try{texts=JSON.parse(localStorage.getItem('po_texts')||'{}')}catch(e){}
+
+  /* saved audio (IndexedDB) */
+  function openDB(cb){
+    try{var r=indexedDB.open('program-opening',1);
+      r.onupgradeneeded=function(){r.result.createObjectStore('a')};
+      r.onsuccess=function(){db=r.result;cb()};r.onerror=function(){cb()};}catch(e){cb()}
+  }
+  function saveBlob(id,file){if(!db)return;try{db.transaction('a','readwrite').objectStore('a').put({blob:file,name:file.name},id)}catch(e){}}
+  function delBlob(id){if(!db)return;try{db.transaction('a','readwrite').objectStore('a').delete(id)}catch(e){}}
+  function loadAll(cb){
+    if(!db)return cb();var left=ITEMS.length;
+    ITEMS.forEach(function(it){
+      try{var g=db.transaction('a').objectStore('a').get(it.id);
+        g.onsuccess=function(){if(g.result){urls[it.id]=URL.createObjectURL(g.result.blob);names[it.id]=g.result.name}if(!--left)cb()};
+        g.onerror=function(){if(!--left)cb()};}catch(e){if(!--left)cb()}
+    });
+  }
+
+  function fmt(s){if(!isFinite(s))return'0:00';s=Math.floor(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+  function setPlaying(p){playing=p;$('play').innerHTML=p?'&#10074;&#10074;':'&#9654;';$('play').setAttribute('aria-label',p?'Pause':'Play')}
+
+  function show(){
+    var it=ITEMS[cur];
+    $('step').textContent='Item '+(cur+1)+' of '+ITEMS.length;
+    $('title').textContent=it.title;
+    $('cue').textContent=it.cue;
+    $('text').textContent=texts[it.id]||'';
+    $('seek').disabled=!urls[it.id];
+    renderList();
+  }
+  function select(i,autoplay){
+    if(i<0||i>=ITEMS.length)return;
+    au.pause();cur=i;var id=ITEMS[i].id;
+    if(urls[id]){au.src=urls[id];au.currentTime=0}else{au.removeAttribute('src');au.load()}
+    $('seek').value=0;$('cur').textContent='0:00';$('dur').textContent='0:00';
+    setPlaying(false);show();
+    if(autoplay)play();
+  }
+  function play(){
+    var id=ITEMS[cur].id;
+    if(!urls[id]){setPlaying(true);$('cue').textContent=ITEMS[cur].cue+' (Live: press next when finished.)';return}
+    au.play().then(function(){setPlaying(true)}).catch(function(){setPlaying(false)});
+  }
+  function pause(){au.pause();setPlaying(false);$('cue').textContent=ITEMS[cur].cue}
+  function toggle(){playing?pause():play()}
+
+  au.addEventListener('loadedmetadata',function(){$('dur').textContent=fmt(au.duration)});
+  au.addEventListener('timeupdate',function(){
+    $('cur').textContent=fmt(au.currentTime);
+    if(au.duration)$('seek').value=Math.round(au.currentTime/au.duration*1000);
+  });
+  au.addEventListener('ended',function(){
+    setPlaying(false);
+    if($('auto').checked&&cur<ITEMS.length-1)select(cur+1,true);
+    else if(cur===ITEMS.length-1){$('cue').textContent='The program opening is complete. Please be seated.'}
+  });
+  $('seek').addEventListener('input',function(){if(au.duration)au.currentTime=au.duration*$('seek').value/1000});
+  $('play').onclick=toggle;
+  $('prev').onclick=function(){if(au.currentTime>3&&urls[ITEMS[cur].id]){au.currentTime=0}else select(cur-1,playing)};
+  $('next').onclick=function(){select(cur+1,playing)};
+
+  function renderList(){
+    var ol=$('list');ol.innerHTML='';
+    ITEMS.forEach(function(it,i){
+      var li=document.createElement('li');if(i===cur)li.className='cur';
+      var has=!!urls[it.id];
+      li.innerHTML='<span class="n">'+(i+1)+'</span><div class="t"><b></b><small class="'+(has?'ok':'')+'"></small></div><div class="acts"></div>';
+      li.querySelector('b').textContent=it.title;
+      li.querySelector('small').textContent=has?('Audio ready: '+names[it.id]):(texts[it.id]?'No audio. Live with on-screen text.':'No audio loaded. Plays as a live item.');
+      var a=li.querySelector('.acts');
+      function btn(t,f){var b=document.createElement('button');b.textContent=t;b.onclick=function(e){e.stopPropagation();f()};a.appendChild(b)}
+      btn('Select',function(){select(i,false)});
+      btn(has?'Replace audio':'Load audio',function(){pendingId=it.id;$('file').value='';$('file').click()});
+      btn('Text',function(){openText(it)});
+      if(has)btn('Remove',function(){removeAudio(it.id)});
+      ol.appendChild(li);
+    });
+  }
+  $('file').addEventListener('change',function(){
+    var f=this.files[0];if(!f||!pendingId)return;var id=pendingId;
+    if(urls[id])URL.revokeObjectURL(urls[id]);
+    urls[id]=URL.createObjectURL(f);names[id]=f.name;saveBlob(id,f);
+    if(ITEMS[cur].id===id)select(cur,false);else renderList();
+  });
+  function removeAudio(id){
+    if(urls[id])URL.revokeObjectURL(urls[id]);delete urls[id];delete names[id];delBlob(id);
+    if(ITEMS[cur].id===id)select(cur,false);else renderList();
+  }
+
+  var editing=null;
+  function openText(it){editing=it;$('dt').textContent='On-screen text: '+it.title;$('ta').value=texts[it.id]||'';$('dlg').showModal();$('ta').focus()}
+  $('dc').onclick=function(){$('dlg').close()};
+  $('ds').onclick=function(){
+    var v=$('ta').value.trim();if(v)texts[editing.id]=v;else delete texts[editing.id];
+    try{localStorage.setItem('po_texts',JSON.stringify(texts))}catch(e){}
+    $('dlg').close();show();
+  };
+
+  document.addEventListener('keydown',function(e){
+    var t=e.target.tagName;if(t==='TEXTAREA'||t==='INPUT'&&e.target.type!=='range'&&e.target.type!=='checkbox')return;
+    if($('dlg').open)return;
+    if(e.key===' '&&t!=='BUTTON'){e.preventDefault();toggle()}
+    else if(e.key==='ArrowRight'&&t!=='INPUT'){select(cur+1,playing)}
+    else if(e.key==='ArrowLeft'&&t!=='INPUT'){select(cur-1,playing)}
+  });
+
+  show();
+  openDB(function(){loadAll(function(){select(0,false)})});
+})();
+</script>
+</body>
+</html>
